@@ -6,8 +6,8 @@
 @section('content')
     @php
         // default agar tidak terjadi "Undefined variable"
-        $jenis  = $jenis  ?? collect();
-        $tipe   = $tipe   ?? collect();
+        $jenis = $jenis ?? collect();
+        $tipe = $tipe ?? collect();
         $vendor = $vendor ?? collect();
         $region = $region ?? collect();
     @endphp
@@ -58,8 +58,7 @@
 
                 <!-- Tab Jenis Sparepart (default active) -->
                 <div class="tab-pane fade show active" id="jenis" role="tabpanel" aria-labelledby="jenis-tab">
-                    <form id="formJenis" class="simple-form" action="{{ route('kepalagudang.jenis.store') }}"
-                        method="POST">
+                    <form id="formJenis" class="simple-form" action="{{ route('kepalagudang.jenis.store') }}" method="POST">
                         @csrf
                         <input type="hidden" name="id" id="jenisId">
 
@@ -74,7 +73,8 @@
                             <select class="form-select form-select-lg" id="kategoriJenis" name="kategori" required>
                                 <option value="">Pilih Kategori</option>
                                 <option value="aset" {{ old('kategori') == 'aset' ? 'selected' : '' }}>Aset</option>
-                                <option value="non-aset" {{ old('kategori') == 'non-aset' ? 'selected' : '' }}>Non Aset</option>
+                                <option value="non-aset" {{ old('kategori') == 'non-aset' ? 'selected' : '' }}>Non Aset
+                                </option>
                             </select>
                         </div>
 
@@ -103,7 +103,8 @@
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $j->nama ?? '-' }}</td>
                                         <td>
-                                            <span class="badge {{ ($j->kategori ?? '') === 'aset' ? 'badge-aset' : 'badge-non-aset' }}">
+                                            <span
+                                                class="badge {{ ($j->kategori ?? '') === 'aset' ? 'badge-aset' : 'badge-non-aset' }}">
                                                 {{ $j->kategori ?? '-' }}
                                             </span>
                                         </td>
@@ -133,14 +134,15 @@
                                                             <div class="modal-body">
                                                                 <div class="mb-3">
                                                                     <label>Nama Jenis</label>
-                                                                    <input type="text" name="nama"
-                                                                        class="form-control" value="{{ $j->nama ?? '' }}" required>
+                                                                    <input type="text" name="nama" class="form-control"
+                                                                        value="{{ $j->nama ?? '' }}" required>
                                                                 </div>
                                                                 <div class="mb-3">
                                                                     <label>Kategori</label>
                                                                     <select name="kategori" class="form-control" required>
                                                                         <option value="aset" {{ ($j->kategori ?? '') == 'aset' ? 'selected' : '' }}>Aset</option>
-                                                                        <option value="non-aset" {{ ($j->kategori ?? '') == 'non-aset' ? 'selected' : '' }}>Non-Aset</option>
+                                                                        <option value="non-aset" {{ ($j->kategori ?? '') == 'non-aset' ? 'selected' : '' }}>Non-Aset
+                                                                        </option>
                                                                     </select>
                                                                 </div>
                                                             </div>
@@ -156,8 +158,8 @@
                                             </div>
 
                                             <!-- Tombol Hapus -->
-                                            <form action="{{ route('kepalagudang.jenis.destroy', $j->id) }}"
-                                                method="POST" class="d-inline">
+                                            <form action="{{ route('kepalagudang.jenis.destroy', $j->id) }}" method="POST"
+                                                class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
@@ -168,7 +170,9 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="4" class="text-center">Tidak ada data</td></tr>
+                                    <tr>
+                                        <td colspan="4" class="text-center">Tidak ada data</td>
+                                    </tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -177,8 +181,7 @@
 
                 <!-- Tab Tipe Sparepart -->
                 <div class="tab-pane fade" id="tipe" role="tabpanel" aria-labelledby="tipe-tab">
-                    <form id="formTipe" class="simple-form" action="{{ route('kepalagudang.tipe.store') }}"
-                        method="POST">
+                    <form id="formTipe" class="simple-form" action="{{ route('kepalagudang.tipe.store') }}" method="POST">
                         @csrf
                         <input type="hidden" name="id" id="tipeId">
 
@@ -193,7 +196,16 @@
                             <select class="form-select form-select-lg" id="kategoriTipe" name="kategori" required>
                                 <option value="">Pilih Kategori</option>
                                 <option value="aset" {{ old('kategori') == 'aset' ? 'selected' : '' }}>Aset</option>
-                                <option value="non-aset" {{ old('kategori') == 'non-aset' ? 'selected' : '' }}>Non Aset</option>
+                                <option value="non-aset" {{ old('kategori') == 'non-aset' ? 'selected' : '' }}>Non Aset
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="jenisTipe" class="form-label required-field">Jenis Sparepart</label>
+                            <select class="form-select form-select-lg" id="jenisTipe" name="jenis_id" required disabled>
+                                <option value="">Pilih Jenis</option>
+                                <!-- Opsi akan diisi otomatis -->
                             </select>
                         </div>
 
@@ -212,6 +224,7 @@
                                 <tr>
                                     <th>No</th>
                                     <th>Nama Tipe</th>
+                                    <th>Jenis</th>
                                     <th>Kategori</th>
                                     <th>Aksi</th>
                                 </tr>
@@ -221,8 +234,10 @@
                                     <tr>
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $t->nama ?? '-' }}</td>
+                                        <td>{{ $t->jenis?->nama ?? '-' }}</td>
                                         <td>
-                                            <span class="badge {{ ($t->kategori ?? '') === 'aset' ? 'badge-aset' : 'badge-non-aset' }}">
+                                            <span
+                                                class="badge {{ ($t->kategori ?? '') === 'aset' ? 'badge-aset' : 'badge-non-aset' }}">
                                                 {{ $t->kategori ?? '-' }}
                                             </span>
                                         </td>
@@ -250,14 +265,15 @@
                                                             <div class="modal-body">
                                                                 <div class="mb-3">
                                                                     <label>Nama Tipe</label>
-                                                                    <input type="text" name="nama"
-                                                                        class="form-control" value="{{ $t->nama ?? '' }}" required>
+                                                                    <input type="text" name="nama" class="form-control"
+                                                                        value="{{ $t->nama ?? '' }}" required>
                                                                 </div>
                                                                 <div class="mb-3">
                                                                     <label>Kategori</label>
                                                                     <select name="kategori" class="form-control" required>
                                                                         <option value="aset" {{ ($t->kategori ?? '') == 'aset' ? 'selected' : '' }}>Aset</option>
-                                                                        <option value="non-aset" {{ ($t->kategori ?? '') == 'non-aset' ? 'selected' : '' }}>Non-Aset</option>
+                                                                        <option value="non-aset" {{ ($t->kategori ?? '') == 'non-aset' ? 'selected' : '' }}>Non-Aset
+                                                                        </option>
                                                                     </select>
                                                                 </div>
                                                             </div>
@@ -272,7 +288,8 @@
                                                 </div>
                                             </div>
 
-                                            <form action="{{ route('kepalagudang.tipe.destroy', $t->id) }}" method="POST" class="d-inline">
+                                            <form action="{{ route('kepalagudang.tipe.destroy', $t->id) }}" method="POST"
+                                                class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
@@ -283,7 +300,9 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="4" class="text-center">Tidak ada data</td></tr>
+                                    <tr>
+                                        <td colspan="4" class="text-center">Tidak ada data</td>
+                                    </tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -365,7 +384,8 @@
                                                 </div>
                                             </div>
 
-                                            <form action="{{ route('kepalagudang.vendor.destroy', $v->id) }}" method="POST" class="d-inline">
+                                            <form action="{{ route('kepalagudang.vendor.destroy', $v->id) }}" method="POST"
+                                                class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
@@ -376,7 +396,9 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="3" class="text-center">Tidak ada data</td></tr>
+                                    <tr>
+                                        <td colspan="3" class="text-center">Tidak ada data</td>
+                                    </tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -392,14 +414,14 @@
 
                         <div class="mb-4">
                             <label for="namaRegion" class="form-label required-field">Nama Region</label>
-                            <input type="text" class="form-control form-control-lg" id="namaRegion"
-                                name="nama_region" placeholder="Masukkan nama region" required value="{{ old('nama_region') }}">
+                            <input type="text" class="form-control form-control-lg" id="namaRegion" name="nama_region"
+                                placeholder="Masukkan nama region" required value="{{ old('nama_region') }}">
                         </div>
 
                         <div class="mb-4">
                             <label for="kodeRegion" class="form-label required-field">Kode Region</label>
-                            <input type="text" class="form-control form-control-lg" id="kodeRegion"
-                                name="kode_region" placeholder="Masukkan kode region" required value="{{ old('kode_region') }}">
+                            <input type="text" class="form-control form-control-lg" id="kodeRegion" name="kode_region"
+                                placeholder="Masukkan kode region" required value="{{ old('kode_region') }}">
                         </div>
 
                         <div class="text-center">
@@ -451,14 +473,12 @@
                                                             <div class="modal-body">
                                                                 <div class="mb-3">
                                                                     <label>Nama Region</label>
-                                                                    <input type="text" name="nama_region"
-                                                                        class="form-control"
+                                                                    <input type="text" name="nama_region" class="form-control"
                                                                         value="{{ $r->nama_region ?? '' }}" required>
                                                                 </div>
                                                                 <div class="mb-3">
                                                                     <label>Kode Region</label>
-                                                                    <input type="text" name="kode_region"
-                                                                        class="form-control"
+                                                                    <input type="text" name="kode_region" class="form-control"
                                                                         value="{{ $r->kode_region ?? '' }}" required>
                                                                 </div>
                                                             </div>
@@ -473,7 +493,8 @@
                                                 </div>
                                             </div>
 
-                                            <form action="{{ route('kepalagudang.region.destroy', $r->id) }}" method="POST" class="d-inline">
+                                            <form action="{{ route('kepalagudang.region.destroy', $r->id) }}" method="POST"
+                                                class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-sm btn-outline-danger"
@@ -484,7 +505,9 @@
                                         </td>
                                     </tr>
                                 @empty
-                                    <tr><td colspan="4" class="text-center">Tidak ada data</td></tr>
+                                    <tr>
+                                        <td colspan="4" class="text-center">Tidak ada data</td>
+                                    </tr>
                                 @endforelse
                             </tbody>
                         </table>
@@ -525,7 +548,41 @@
 
 @push('scripts')
     <script>
-        document.addEventListener("DOMContentLoaded", function() {
+        document.addEventListener('DOMContentLoaded', function () {
+            const kategoriSelect = document.getElementById('kategoriTipe');
+            const jenisSelect = document.getElementById('jenisTipe');
+
+            if (!kategoriSelect || !jenisSelect) return;
+
+            kategoriSelect.addEventListener('change', function () {
+                const kategori = this.value;
+                jenisSelect.innerHTML = '<option value="" selected>Pilih Jenis</option>';
+                jenisSelect.disabled = true;
+
+                if (!kategori) return;
+
+                // Filter jenis berdasarkan kategori
+                const filteredJenis = semuaJenis.filter(j => j.kategori === kategori);
+
+                if (filteredJenis.length > 0) {
+                    filteredJenis.forEach(j => {
+                        const option = document.createElement('option');
+                        option.value = j.id;
+                        option.textContent = j.nama;
+                        jenisSelect.appendChild(option);
+                    });
+                    jenisSelect.disabled = false;
+                } else {
+                    const option = document.createElement('option');
+                    option.value = '';
+                    option.textContent = 'Tidak ada jenis untuk kategori ini';
+                    option.disabled = true;
+                    jenisSelect.appendChild(option);
+                }
+            });
+        });
+
+        document.addEventListener("DOMContentLoaded", function () {
             const sessionTab = {!! json_encode(session('activeTab', '')) !!};
             if (sessionTab) {
                 const el = document.querySelector(`[data-bs-target="${sessionTab}"]`);
@@ -546,11 +603,13 @@
 
             const tabButtons = document.querySelectorAll('button[data-bs-toggle="tab"]');
             tabButtons.forEach(button => {
-                button.addEventListener("shown.bs.tab", function(e) {
+                button.addEventListener("shown.bs.tab", function (e) {
                     let target = e.target.getAttribute("data-bs-target");
                     localStorage.setItem("activeTab", target);
                 });
             });
         });
+
+        const semuaJenis = @json($jenis);
     </script>
 @endpush

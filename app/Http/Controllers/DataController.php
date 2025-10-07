@@ -16,7 +16,7 @@ class DataController extends Controller
     {
         return view('kepalagudang.data', [
             'jenis' => JenisBarang::all(),
-            'tipe' => TipeBarang::all(),
+            'tipe' => TipeBarang::with('jenis')->get(), // ✅ tambahkan ->with('jenis')
             'vendor' => Vendor::all(),
             'region' => Region::all(),
         ]);
@@ -66,9 +66,10 @@ class DataController extends Controller
         $request->validate([
             'nama' => 'required|string|max:255|unique:tipe_barang,nama',
             'kategori' => 'required|in:aset,non-aset',
+            'jenis_id' => 'required|exists:jenis_barang,id', // ✅ tambahkan ini
         ]);
 
-        TipeBarang::create($request->only('nama', 'kategori'));
+        TipeBarang::create($request->only('nama', 'kategori', 'jenis_id'));
 
         return redirect()->back()->with('success', 'Tipe barang berhasil ditambahkan.');
     }
@@ -78,11 +79,11 @@ class DataController extends Controller
         $request->validate([
             'nama' => 'required|string|max:255|unique:tipe_barang,nama,' . $id,
             'kategori' => 'required|in:aset,non-aset',
+            'jenis_id' => 'required|exists:jenis_barang,id', // ✅ tambahkan validasi
         ]);
 
         $tipe = TipeBarang::findOrFail($id);
-        $tipe->update($request->only('nama', 'kategori'));
-
+        $tipe->update($request->only('nama', 'kategori', 'jenis_id'));
         return redirect()->back()->with('success', 'Tipe barang berhasil diupdate.');
     }
 
@@ -98,7 +99,7 @@ class DataController extends Controller
             'nama_region' => 'required|string|max:255',
             'kode_region' => 'required|string|max:255|unique:region,kode_region',
         ]);
-        
+
         Region::create($request->only('nama_region', 'kode_region'));
 
         return redirect()->back()->with('success', 'T\Region berhasil ditambahkan.');
@@ -106,15 +107,15 @@ class DataController extends Controller
 
     public function updateRegion(Request $request, $id)
     {
-         $request->validate([
-        'nama_region' => 'required|string|max:255',
-        'kode_region' => [
-            'required',
-            'string',
-            'max:255',
-            Rule::unique('region', 'kode_region')->ignore($id),
-        ],
-    ]);
+        $request->validate([
+            'nama_region' => 'required|string|max:255',
+            'kode_region' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('region', 'kode_region')->ignore($id),
+            ],
+        ]);
 
         $region = Region::findOrFail($id);
         $region->update($request->only('nama_region', 'kode_region'));
@@ -122,7 +123,7 @@ class DataController extends Controller
         return redirect()->back()->with('success', 'Region berhasil diupdate.');
     }
 
-        public function destroyRegion($id)
+    public function destroyRegion($id)
     {
         Region::destroy($id);
         return redirect()->back()->with('success', 'Region berhasil dihapus.');

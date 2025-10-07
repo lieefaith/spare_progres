@@ -10,8 +10,9 @@ class TipeBarang extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'nama',      
-        'kategori'
+        'nama',
+        'kategori',
+        'jenis_id'
     ];
 
     public function listBarangs()
@@ -22,5 +23,10 @@ class TipeBarang extends Model
     public function detailBarangs()
     {
         return $this->hasMany(DetailBarang::class, 'tipe_id');
+    }
+
+    public function jenis()
+    {
+        return $this->belongsTo(JenisBarang::class, 'jenis_id');
     }
 }
