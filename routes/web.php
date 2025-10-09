@@ -115,6 +115,8 @@ Route::middleware(['auth', 'role:3'])
         Route::post('/sparepart/store', [SparepartController::class, 'store'])->name('sparepart.store');
         Route::get('/sparepart', [SparepartController::class, 'index'])->name('sparepart.index');
         Route::get('/sparepart/{tiket_sparepart}/detail', [SparepartController::class, 'showDetail'])->name('sparepart.detail');
+        Route::get('/sparepart/tipes-by-jenis/{jenisId}', [SparepartController::class, 'getTipesByJenis'])
+            ->name('sparepart.tipes.by.jenis');
 
         Route::get('/datauser', [UserController::class, 'index'])->name('user.index');
         Route::post('/datauser/store', [UserController::class, 'store'])->name('user.store');

@@ -973,54 +973,124 @@
             });
         })();
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const kategoriSelect = document.getElementById('kategori');
-            const jenisSelect = document.getElementById('jenisSparepart');
-            const tipeSelect = document.getElementById('typeSparepart');
-            const otherFields = document.querySelectorAll(
-                '#sparepartForm select:not(#kategori), #sparepartForm input, #sparepartForm textarea');
+       document.addEventListener('DOMContentLoaded', function() {
+    const kategoriSelect = document.getElementById('kategori');
+    const jenisSelect = document.getElementById('jenisSparepart');
+    const tipeSelect = document.getElementById('typeSparepart');
+    const serialInput = document.getElementById('serialNumber');
+    const quantityInput = document.getElementById('quantity');
+    const otherFields = document.querySelectorAll(
+        '#sparepartForm select:not(#kategori), #sparepartForm input, #sparepartForm textarea'
+    );
 
-            otherFields.forEach(field => field.disabled = true);
+    otherFields.forEach(field => field.disabled = true);
 
-            if (kategoriSelect) {
-                kategoriSelect.addEventListener('change', function() {
-                    const kategori = this.value;
+    // Helper: reset tipe
+    function resetTipe() {
+        tipeSelect.innerHTML = '<option value="" selected>Pilih tipe sparepart</option>';
+        tipeSelect.disabled = true;
+    }
 
-                    if (kategori) {
-                        otherFields.forEach(field => field.disabled = false);
+    if (kategoriSelect) {
+        kategoriSelect.addEventListener('change', function() {
+            const kategori = this.value;
 
-                        let filteredJenis = jenisData.filter(j => j.kategori === kategori);
+            if (kategori) {
+                otherFields.forEach(field => field.disabled = false);
 
-                        jenisSelect.innerHTML = '<option value="" selected>Pilih jenis sparepart</option>';
-                        filteredJenis.forEach(j => {
-                            const option = document.createElement('option');
-                            option.value = j.id;
-                            option.textContent = j.nama;
-                            jenisSelect.appendChild(option);
-                        });
-
-                        let filteredTipe = tipeData.filter(t => t.kategori === kategori);
-                        tipeSelect.innerHTML = '<option value="" selected>Pilih tipe sparepart</option>';
-                        filteredTipe.forEach(t => {
-                            const option = document.createElement('option');
-                            option.value = t.id;
-                            option.textContent = t.nama;
-                            tipeSelect.appendChild(option);
-                        });
-
+                // 🔥 Serial Number: non-aset → disable
+                if (serialInput) {
+                    if (kategori === 'non-aset') {
+                        serialInput.disabled = true;
+                        serialInput.value = '';
                     } else {
-                        otherFields.forEach(field => field.disabled = true);
-
-                        jenisSelect.innerHTML = '<option value="" selected>Pilih jenis sparepart</option>';
-                        tipeSelect.innerHTML = '<option value="" selected>Pilih tipe sparepart</option>';
-                        vendorSelect.innerHTML = '<option value="" selected>Pilih vendor</option>';
+                        serialInput.disabled = false;
                     }
+                }
+
+                // 🔥 Quantity: aset → lock ke 1
+                // 🔥 Quantity: aset → lock ke 1
+if (quantityInput) {
+    if (kategori === 'aset') {
+        quantityInput.value = 1;
+        quantityInput.readOnly = true;   // ✅ BISA DIKIRIM KE SERVER
+        quantityInput.style.backgroundColor = '#f8f9fa'; // opsional: tambah style
+    } else {
+        quantityInput.readOnly = false;
+        quantityInput.style.backgroundColor = ''; // reset
+    }
+}
+
+                // Filter jenis berdasarkan kategori
+                let filteredJenis = jenisData.filter(j => j.kategori === kategori);
+                jenisSelect.innerHTML = '<option value="" selected>Pilih jenis sparepart</option>';
+                filteredJenis.forEach(j => {
+                    const option = document.createElement('option');
+                    option.value = j.id;
+                    option.textContent = j.nama;
+                    jenisSelect.appendChild(option);
                 });
+
+                // Reset tipe
+                resetTipe();
+            } else {
+                otherFields.forEach(field => field.disabled = true);
+                jenisSelect.innerHTML = '<option value="" selected>Pilih jenis sparepart</option>';
+                resetTipe();
+                if (serialInput) serialInput.disabled = true;
+                if (quantityInput) quantityInput.disabled = true;
             }
         });
+    }
 
-        const jenisData = @json($jenis);
-        const tipeData = @json($tipe);
-        const vendorData = @json($vendor);
+    // 🔥 Saat jenis berubah → load tipe via AJAX berdasarkan jenis_id
+    if (jenisSelect) {
+        jenisSelect.addEventListener('change', function() {
+            const jenisId = this.value;
+            resetTipe();
+
+            if (!jenisId) return;
+
+            tipeSelect.disabled = true;
+            tipeSelect.innerHTML = '<option value="">Memuat tipe...</option>';
+
+            fetch(`/kepalagudang/sparepart/tipes-by-jenis/${jenisId}`)
+                .then(res => res.json())
+                .then(data => {
+                    tipeSelect.innerHTML = '<option value="" selected>Pilih tipe sparepart</option>';
+                    if (data.success && Array.isArray(data.data)) {
+                        data.data.forEach(tipe => {
+                            const opt = document.createElement('option');
+                            opt.value = tipe.id;
+                            opt.textContent = tipe.nama;
+                            tipeSelect.appendChild(opt);
+                        });
+                    }
+                    tipeSelect.disabled = false;
+                })
+                .catch(err => {
+                    console.error('Gagal memuat tipe:', err);
+                    tipeSelect.innerHTML = '<option value="">Gagal memuat</option>';
+                    tipeSelect.disabled = false;
+                });
+        });
+    }
+
+    // Trigger ulang jika ada old input
+    if (kategoriSelect && kategoriSelect.value) {
+        const event = new Event('change');
+        kategoriSelect.dispatchEvent(event);
+
+        if (jenisSelect && jenisSelect.value) {
+            const jenisEvent = new Event('change');
+            jenisSelect.dispatchEvent(jenisEvent);
+        }
+    }
+});
+
+// Data dari Laravel — hanya kirim $jenis
+const jenisData = @json($jenis);
+// HAPUS BARIS INI: const tipeData = @json($tipe);
+const vendorData = @json($vendor);
     </script>
 @endpush

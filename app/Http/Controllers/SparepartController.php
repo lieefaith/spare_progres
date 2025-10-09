@@ -387,4 +387,14 @@ public function showDetail(Request $request, $tiket_sparepart)
 
         return redirect()->route('kepalagudang.sparepart.index')->with('success', 'Detail sparepart berhasil dihapus.');
     }
+
+public function getTipesByJenis($jenisId)
+{
+    $tipes = TipeBarang::where('jenis_id', $jenisId)->get();
+
+    return response()->json([
+        'success' => true,
+        'data' => $tipes
+    ]);
+}
 }
